@@ -206,7 +206,7 @@ def checar_consistencia_requirements(reqs: list[str]) -> None:
 def checar_tesseract() -> str | None:
     embutido = caminhos.PASTA_TESSERACT / "tesseract.exe"
     if embutido.exists():
-        os.environ["TESSDATA_PREFIX"] = str(caminhos.PASTA_TESSERACT / "tessdata")
+        os.environ["TESSDATA_PREFIX"] = str(caminhos.pasta_sem_acento(caminhos.PASTA_TESSERACT / "tessdata"))
         cod, out = rodar([str(embutido), "--version"])
         ver = out.splitlines()[0].replace("tesseract ", "") if out else "?"
         registrar("Tesseract", OK if cod == 0 else FALHOU, f"{ver} (embutido)",

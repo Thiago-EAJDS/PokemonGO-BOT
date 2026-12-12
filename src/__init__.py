@@ -24,4 +24,4 @@ def _ajustar_opencv() -> None:
 
 _ajustar_opencv()
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

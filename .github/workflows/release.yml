@@ -26,7 +26,7 @@ jobs:
         run: python -m pip install -r requirements.txt pefile
       - name: Tesseract com português (alguns testes leem texto de verdade)
         run: |
-          choco install tesseract --no-progress -y
+          choco install tesseract --version 5.4.0.20240606 --no-progress -y || choco install tesseract --no-progress -y
           python empacotamento/preparar_tesseract.py "C:\Program Files\Tesseract-OCR"
       - name: Testes
         env:
@@ -47,7 +47,7 @@ jobs:
       - name: Dependências de build
         run: python -m pip install -r requirements-build.txt
       - name: Tesseract (para embutir)
-        run: choco install tesseract --no-progress -y
+        run: choco install tesseract --version 5.4.0.20240606 --no-progress -y || choco install tesseract --no-progress -y
       - name: Empacotar
         run: python empacotamento/empacotar.py --versao "${{ github.ref_name }}" --tesseract "C:\Program Files\Tesseract-OCR"
       - name: Publicar no Releases

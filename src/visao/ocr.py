@@ -35,7 +35,7 @@ def preparar() -> None:
     embutido = caminhos.PASTA_TESSERACT / "tesseract.exe"
     if embutido.exists():
         pytesseract.pytesseract.tesseract_cmd = str(embutido)
-        os.environ["TESSDATA_PREFIX"] = str(caminhos.PASTA_TESSERACT / "tessdata")
+        os.environ["TESSDATA_PREFIX"] = str(caminhos.pasta_sem_acento(caminhos.PASTA_TESSERACT / "tessdata"))
         _pronto = True
         return
     exe = shutil.which("tesseract")

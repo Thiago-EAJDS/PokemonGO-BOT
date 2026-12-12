@@ -4,10 +4,11 @@ from __future__ import annotations
 import logging
 import subprocess
 import sys
+import threading
 import time
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QFont, QTextCursor
+from PySide6.QtCore import QObject, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QFont, QTextCursor
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, QDialogButtonBox, QFrame, QGridLayout,
                                QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMessageBox, QPlainTextEdit,
                                QProgressBar, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QTableWidget,
@@ -15,11 +16,10 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, Q
 
 from .. import caminhos, registro
 from ..config import Config, completar_config
-from ..visao import Calibracao
 from .comum import SinaisQt, anotar, bgr_para_pixmap
 from .atividade import resumir
 from .formulario import ABAS, NOMES_MODOS, PRINCIPAIS, Formulario, TabelaLimites
-from .tema import AMARELO, ESTILO, SUAVE, VERDE, VERMELHO, Interruptor, cartao, rotulo, titulo_secao
+from .tema import AMARELO, BORDA, ESTILO, SUAVE, VERDE, VERMELHO, Interruptor, cartao, rotulo, titulo_secao
 
 log = logging.getLogger("pogo.gui")
 
@@ -61,6 +61,10 @@ class DialogoConfirmacao(QDialog):
         return [c["chave"] for c, cb in zip(self.candidatos, self.marcas) if cb.isChecked()]
 
 
+class _SinaisDiagnostico(QObject):
+    pronto = Signal(object)
+
+
 class JanelaPrincipal(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -77,6 +81,11 @@ class JanelaPrincipal(QMainWindow):
         self._janela_stats = None
         self._janela_calib = None
         self._dialogo = None
+        self._diag = _SinaisDiagnostico()
+        self._diag.pronto.connect(self._diagnostico_pronto)
+        self._diag_rodando = False
+        self._jogo_ok = False
+        self._avisos_fechados: set[str] = set()
 
         registro.configurar(console=False)
         registro.ligar_interface(self.sinais.log)
@@ -119,6 +128,9 @@ class JanelaPrincipal(QMainWindow):
         direita.setContentsMargins(22, 14, 18, 16)
         direita.setSpacing(18)
         direita.addLayout(self._topo())
+        self.caixa_avisos = QVBoxLayout()      # avisos do ambiente: só aparecem quando há algo a fazer
+        self.caixa_avisos.setSpacing(8)
+        direita.addLayout(self.caixa_avisos)
         direita.addLayout(self._painel(), 1)
         lc.addLayout(direita, 1)
         self.setCentralWidget(central)
@@ -138,6 +150,9 @@ class JanelaPrincipal(QMainWindow):
         self._timer_quadro = QTimer(self)
         self._timer_quadro.timeout.connect(self._pintar_quadro)
         self._timer_quadro.start(500)
+        self._timer_diag = QTimer(self)        # confere de novo de tempos em tempos (só com o bot parado)
+        self._timer_diag.timeout.connect(self._diagnosticar)
+        self._timer_diag.start(60_000)
         self._estado("parado")
         if adicionadas:
             log.info("config.json atualizado com %d chave(s) nova(s) do exemplo.", len(adicionadas))
@@ -434,12 +449,78 @@ class JanelaPrincipal(QMainWindow):
             log.info("Meta do dia agora é %d capturas.", meta)
 
     def _avisos_iniciais(self):
-        calib = Calibracao()
-        if not calib.tela("mapa"):
-            log.warning("Ainda não há calibração. Abra 'Avançado > Calibração' e marque pelo menos a tela 'mapa' "
-                        "e o 'botao_fechar' antes de iniciar.")
-        if not self.cfg.get("adb.porta"):
-            log.warning("Defina a porta ADB do MuMu em Avançado > Geral.")
+        self._diagnosticar()
+
+    # ================================================================ checagem silenciosa do ambiente
+    def _diagnosticar(self):
+        """Confere o ambiente numa thread; a janela só mostra algo se precisar de uma ação."""
+        import os
+        if self._diag_rodando or (self.bot and self.bot.rodando) or os.environ.get("POGO_SEM_DIAGNOSTICO"):
+            return
+        self._diag_rodando = True
+        checar_jogo = not self._jogo_ok
+
+        def trabalho():
+            from ..diagnostico import Resultado, diagnosticar
+            try:
+                r = diagnosticar(self.cfg, checar_jogo=checar_jogo)
+            except Exception as e:  # noqa: BLE001
+                log.debug("checagem do ambiente falhou: %s", e)
+                r = Resultado([], {})
+            self._diag.pronto.emit(r)
+
+        threading.Thread(target=trabalho, name="diagnostico", daemon=True).start()
+
+    def _diagnostico_pronto(self, r):
+        self._diag_rodando = False
+        if r.ajustes and not (self.bot and self.bot.rodando):
+            self.salvar_config(avisar=False)
+            for caminho, valor in r.ajustes.items():
+                self.cfg.set(caminho, valor)
+            self.cfg.salvar()
+            self.form.carregar(self.cfg)
+            self.disp = None
+            log.debug("Ajustado sozinho: %s", ", ".join(f"{k}={v}" for k, v in r.ajustes.items()))
+        self._jogo_ok = self._jogo_ok or r.jogo_ok
+        self._mostrar_avisos([a for a in r.avisos if a.chave not in self._avisos_fechados])
+
+    def _mostrar_avisos(self, avisos):
+        while self.caixa_avisos.count():
+            w = self.caixa_avisos.takeAt(0).widget()
+            if w:
+                w.deleteLater()
+        for a in avisos:
+            faixa = QFrame()
+            faixa.setObjectName("aviso")
+            faixa.setStyleSheet(f"QFrame#aviso {{ background: #2a2417; border: 1px solid {BORDA}; "
+                                f"border-left: 3px solid {AMARELO}; border-radius: 4px; }}"
+                                "QFrame#aviso QLabel { background: transparent; }")
+            linha = QHBoxLayout(faixa)
+            linha.setContentsMargins(12, 8, 8, 8)
+            texto = QLabel(a.texto)
+            texto.setWordWrap(True)
+            linha.addWidget(texto, 1)
+            if a.acao:
+                b = QPushButton(a.rotulo_acao)
+                b.clicked.connect(lambda _=False, acao=a.acao: self._acao_aviso(acao))
+                linha.addWidget(b)
+            fechar = QPushButton("Dispensar")
+            fechar.setToolTip("Esconde este aviso até abrir o programa de novo")
+            fechar.clicked.connect(lambda _=False, chave=a.chave, f=faixa: self._dispensar(chave, f))
+            linha.addWidget(fechar)
+            self.caixa_avisos.addWidget(faixa)
+
+    def _dispensar(self, chave: str, faixa: QFrame):
+        self._avisos_fechados.add(chave)
+        faixa.hide()
+        faixa.deleteLater()
+
+    def _acao_aviso(self, acao: str):
+        if acao == "link_mumu":
+            from ..diagnostico import URL_MUMU
+            QDesktopServices.openUrl(QUrl(URL_MUMU))
+        elif acao == "calibrar":
+            self.abrir_calibracao()
 
     def _mostrar_progresso_do_banco(self):
         try:

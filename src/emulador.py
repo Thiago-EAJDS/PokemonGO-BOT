@@ -40,6 +40,16 @@ class Emulador:
     def processo_aberto(info: dict | None) -> bool:
         return bool(info and info.get("is_process_started"))
 
+    def resolucao(self) -> tuple[int, int, float] | None:
+        """(largura, altura, dpi) configurados na instância, ou None se não der para ler."""
+        try:
+            d = json.loads(self._rodar("setting", "-v", str(self.instancia), "-k", "resolution_width",
+                                       "-k", "resolution_height", "-k", "resolution_dpi", timeout=30) or "null")
+            return int(float(d["resolution_width"])), int(float(d["resolution_height"])), float(d["resolution_dpi"])
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as e:
+            log.debug("MuMuManager setting falhou: %s", e)
+            return None
+
     def abrir(self) -> None:
         log.warning("Abrindo o MuMu (instância %d).", self.instancia)
         self._rodar("control", "-v", str(self.instancia), "launch")

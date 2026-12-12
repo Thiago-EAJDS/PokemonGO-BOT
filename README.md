@@ -41,11 +41,13 @@ Para atualizar, extraia a versão nova por cima: `config.json`, `dados/` e `prin
 ## Primeiro uso
 
 1. Abra o MuMu com o PGSharp e a conta logada, no mapa.
-2. No bot, aba **Geral** → confira a **Porta ADB do MuMu** → **Salvar configuração**.
-3. Clique em **Verificar ambiente**: tudo deve ficar OK, inclusive "MuMu" e "print + OCR".
-4. Deixe **Somente observar** ligado (padrão) e clique em **Iniciar**. Jogue manualmente e acompanhe no
+2. Abra o bot. Ele confere sozinho, em segundo plano, onde o MuMu está instalado, a porta ADB, a
+   resolução e se o Pokémon GO está instalado, e só mostra um aviso no topo da janela se algo
+   precisar de você (ex.: MuMu não instalado ou resolução diferente). Sem aviso, está tudo certo.
+   O botão **Verificar ambiente** mostra a lista completa, se quiser conferir.
+3. Deixe **Somente observar** ligado (padrão) e clique em **Iniciar**. Jogue manualmente e acompanhe no
    log o que o bot *faria* em cada tela (`[OBSERVAR] ...`). Nesse modo nenhum toque é enviado.
-5. Se o log reconhecer as telas certas, desligue **Somente observar** e inicie de novo.
+4. Se o log reconhecer as telas certas, desligue **Somente observar** e inicie de novo.
 
 Se alguma tela não for reconhecida (o log diz qual), recalibre só ela pelo botão **Calibração**
 (seção abaixo). Isso pode acontecer com outro tema, outra versão do jogo ou do PGSharp. A tela de

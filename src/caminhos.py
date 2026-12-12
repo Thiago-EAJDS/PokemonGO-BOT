@@ -61,6 +61,38 @@ def preparar_primeira_execucao() -> None:
                 shutil.copy2(arq, PASTA_MODELOS / arq.name)
 
 
+def _ascii(p: Path | str) -> bool:
+    try:
+        str(p).encode("ascii")
+        return True
+    except UnicodeEncodeError:
+        return False
+
+
+def pasta_sem_acento(pasta: Path) -> Path:
+    """Caminho da pasta sem acentos, para programas que não aceitam (ex.: Tesseract 5.5 com o tessdata).
+    Tenta o nome curto do Windows (8.3); se o disco não tiver nomes curtos, copia a pasta uma vez para
+    %ProgramData%\\PokemonGO-BOT\\<nome>."""
+    if _ascii(pasta) or not pasta.is_dir():
+        return pasta
+    try:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.kernel32.GetShortPathNameW(str(pasta), buf, 32768) and _ascii(buf.value):
+            return Path(buf.value)
+    except Exception:  # noqa: BLE001
+        pass
+    import os
+    destino = Path(os.environ.get("ProgramData") or r"C:\ProgramData") / "PokemonGO-BOT" / pasta.name
+    if not _ascii(destino):
+        return pasta
+    try:
+        _copiar_faltando(pasta, destino)
+        return destino
+    except OSError:
+        return pasta
+
+
 def comando(modulo: str, *args: str) -> list[str]:
     """Linha de comando para rodar um módulo do bot noutro processo (pelo código ou pelo .exe)."""
     if CONGELADO:

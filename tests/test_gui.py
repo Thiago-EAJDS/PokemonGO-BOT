@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["POGO_SEM_DIAGNOSTICO"] = "1"   # a janela não consulta o MuMu de verdade nos testes
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
