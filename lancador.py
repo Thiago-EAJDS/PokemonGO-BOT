@@ -1,4 +1,5 @@
 """Ponto de entrada do PokemonGO-BOT.exe (PyInstaller). Pelo código, use os .bat da raiz.
+As opções abaixo são usadas pelos botões da janela Avançado (e podem ser chamadas à mão).
 
     PokemonGO-BOT.exe                     janela principal
     PokemonGO-BOT.exe --calibrar          calibração

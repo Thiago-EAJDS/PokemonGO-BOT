@@ -32,11 +32,20 @@ Python, Tesseract e os modelos já vêm dentro do pacote: não precisa instalar 
 
 1. Baixe o `PokemonGO-BOT-vX.Y.Z-windows.zip` mais recente em **[Releases](../../releases/latest)**.
 2. Extraia numa pasta sua (ex.: `C:\PokemonGO-BOT`). Evite `Arquivos de Programas`: o bot grava
-   configuração, prints e histórico na própria pasta.
+   configuração, prints e histórico dentro da própria pasta. Ela fica assim:
+
+   ```
+   PokemonGO-BOT/
+   ├─ PokemonGO-BOT.exe      <- abra este
+   └─ arquivos/              programa (Python, Tesseract, modelos) e documentos
+      └─ usuario/            seus dados: config.json, dados/, prints/, calibracao/ (criada no 1º uso)
+   ```
 3. Abra **`PokemonGO-BOT.exe`**. Se o Windows SmartScreen avisar, clique em *Mais informações → Executar
    assim mesmo* (o executável não é assinado).
 
-Para atualizar, extraia a versão nova por cima: `config.json`, `dados/` e `prints/` são mantidos.
+Para atualizar, extraia a versão nova por cima: `arquivos/usuario/` (sua configuração, prints e histórico) é
+mantida. Vindo da v1.1.0, os dados que ficavam ao lado do .exe são movidos sozinhos para `arquivos/usuario/`;
+depois disso pode apagar a pasta `_internal` e os arquivos `.bat` antigos.
 
 ## Primeiro uso
 
@@ -113,19 +122,19 @@ estiver confiante, desmarque "Modo de confirmação" na aba Caixa.
 
 ## Rodar sem a janela (supervisor)
 
-`Supervisor.bat` (na pasta do programa) liga o bot com um supervisor: blocos de 1 h (cada bloco
+**Avançado → Modo supervisor** liga o bot sem a janela, com um supervisor: blocos de 1 h (cada bloco
 recomeça limpo e retreina o detector), reinicia se o bot cair, para ao bater a meta do dia
 (`meta_capturas_dia`) e **nunca** reinicia depois de um alerta de conta. Horário final opcional:
-`Supervisor.bat --ate 06:40` (padrão 23:30). Logs e o resumo de cada bloco ficam em `dados/logs/`.
-Pelo código: `rodar_bot.bat`.
+`PokemonGO-BOT.exe --supervisor --ate 06:40` (padrão 23:30). Logs e o resumo de cada bloco ficam em
+`arquivos/usuario/dados/logs/`. Pelo código: `rodar_bot.bat`.
 
-## Ensinar o detector (`Rotular.bat`)
+## Ensinar o detector
 
 O detector de Pokémon no mapa só aprende sozinho com o que ele toca; os Pokémon que ele ignora
-não viram exemplo. Para ensinar esses: abra `Rotular.bat` e clique em **todos** os Pokémon de
+não viram exemplo. Para ensinar esses: abra **Avançado → Rotular prints** e clique em **todos** os Pokémon de
 cada print (clique direito desmarca; Enter salva). Com o bot rodando, clicar você mesmo num
 Pokémon que ele ignorou também ensina (aparece "Aprendi com o SEU toque" no log). Para treinar com
-tudo de uma vez, feche o bot e rode `Treinar detector.bat` (30 a 60 min de processador).
+tudo de uma vez, pare o bot e use **Avançado → Treinar detector** (30 a 60 min de processador).
 
 ## Segurança e recuperação
 
@@ -147,16 +156,18 @@ tudo de uma vez, feche o bot e rode `Treinar detector.bat` (30 a 60 min de proce
 melhor IV, pokébolas restantes, tempo rodando, capturas por hora; histórico por dia com gráfico; lista
 de shinies e de IV 100%; **Exportar CSV**.
 
-## Atalhos da pasta do programa
+## Ferramentas (janela Avançado)
 
-| Arquivo | O que faz |
+| Botão | O que faz |
 |---|---|
-| `PokemonGO-BOT.exe` | janela principal |
-| `Calibrar.bat` | calibração de telas e elementos |
-| `Rotular.bat` | marcar Pokémon nos prints para o detector aprender |
-| `Treinar detector.bat` | treina o detector (bot parado) |
-| `Supervisor.bat` | bot sem janela, com supervisor |
-| `Verificar ambiente.bat` | diagnóstico (MuMu, Tesseract, modelos, config) |
+| Calibração | calibração de telas e elementos |
+| Verificar ambiente | diagnóstico completo (MuMu, Tesseract, modelos, config) |
+| Rotular prints | marcar Pokémon nos prints para o detector aprender |
+| Treinar detector | treina o detector (bot parado) |
+| Modo supervisor | bot sem janela, com supervisor (joga de verdade; a janela fecha) |
+
+As mesmas ferramentas abrem pela linha de comando: `PokemonGO-BOT.exe --calibrar`, `--verificar`,
+`--rotular`, `--treinar`, `--supervisor [--ate HH:MM]`.
 
 ## Desenvolvimento (rodar pelo código)
 

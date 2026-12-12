@@ -348,6 +348,17 @@ class JanelaPrincipal(QMainWindow):
             abas.addTab(self.form.criar_aba(campos), nome)
         lay.addWidget(abas, 1)
         linha = QHBoxLayout()
+        ferramentas = QHBoxLayout()
+        for texto, acao, dica in (
+                ("Rotular prints", self.abrir_rotulador, "Marque os Pokémon nos prints do mapa para o detector aprender"),
+                ("Treinar detector", self.treinar_detector, "Treina o detector com os prints rotulados (bot parado)"),
+                ("Modo supervisor", self.abrir_supervisor, "Joga sem esta janela, em blocos de 1 h, até a meta do dia")):
+            b = QPushButton(texto)
+            b.setToolTip(dica)
+            b.clicked.connect(acao)
+            ferramentas.addWidget(b)
+        ferramentas.addStretch()
+        lay.addLayout(ferramentas)
         for texto, acao in (("Calibração", self.abrir_calibracao), ("Verificar ambiente", self.verificar_ambiente)):
             b = QPushButton(texto)
             b.clicked.connect(acao)
@@ -702,6 +713,43 @@ class JanelaPrincipal(QMainWindow):
             captura = self.disp.print
         self._janela_calib = Calibrador(capturar_print=captura)
         self._janela_calib.show()
+
+    # ================================================================ ferramentas (antes eram .bat)
+    def _abrir_ferramenta(self, opcao: str, modulo: str, args: tuple = (), console: bool = False):
+        if caminhos.CONGELADO:
+            cmd = [sys.executable, opcao]            # o .exe abre o próprio console quando precisa
+            flags = 0
+        else:
+            cmd = caminhos.comando(modulo, *args)
+            flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0) if console else 0
+        subprocess.Popen(cmd, cwd=str(caminhos.RAIZ), creationflags=flags)
+
+    def abrir_rotulador(self):
+        self._abrir_ferramenta("--rotular", "src.gui.rotulador")
+
+    def treinar_detector(self):
+        if self.bot and self.bot.rodando:
+            QMessageBox.information(self, "Treinar detector", "Pare o bot antes de treinar.")
+            return
+        if QMessageBox.question(self, "Treinar detector",
+                                "O treino usa bastante o processador por 30 a 60 minutos e abre uma janela "
+                                "de texto com o andamento. Não inicie o bot enquanto treina. Continuar?") \
+                != QMessageBox.StandardButton.Yes:
+            return
+        self._abrir_ferramenta("--treinar", "src.visao.detector_yolo", ("treinar",), console=True)
+
+    def abrir_supervisor(self):
+        if self.bot and self.bot.rodando:
+            QMessageBox.information(self, "Modo supervisor", "Pare o bot desta janela antes de usar o supervisor.")
+            return
+        if QMessageBox.question(self, "Modo supervisor",
+                                "O supervisor joga DE VERDADE (sem 'Somente observar'), sem esta janela: blocos de "
+                                "1 h, reinicia se cair e para na meta do dia ou às 23:30. Para parar, feche a janela "
+                                "de texto dele.\n\nEsta janela será fechada para não haver dois bots. Continuar?") \
+                != QMessageBox.StandardButton.Yes:
+            return
+        self._abrir_ferramenta("--supervisor", "src.rodar", console=True)
+        self.close()
 
     def verificar_ambiente(self):
         try:

@@ -1,10 +1,11 @@
 """Caminhos fixos do projeto.
 
-Rodando pelo código, tudo fica na pasta do projeto. Rodando pelo pacote (.exe do PyInstaller):
-  - RAIZ (pasta do .exe) guarda o que é do usuário: config.json, dados/, prints/, calibracao/;
-  - RECURSOS (pasta interna do pacote) traz o que vem pronto: config.exemplo.json, a calibração de
-    fábrica, os modelos treinados e o Tesseract. `preparar_primeira_execucao` copia para RAIZ o que
-    faltar, sem nunca sobrescrever o que o usuário já tem.
+Rodando pelo código, tudo fica na pasta do projeto. Rodando pelo pacote (.exe do PyInstaller), a pasta
+do programa tem só o PokemonGO-BOT.exe e a pasta arquivos/:
+  - RECURSOS (arquivos/) traz o que vem pronto: config.exemplo.json, a calibração de fábrica, os modelos
+    treinados e o Tesseract;
+  - RAIZ (arquivos/usuario/) guarda o que é do usuário: config.json, dados/, prints/, calibracao/.
+`preparar_primeira_execucao` copia para RAIZ o que faltar, sem nunca sobrescrever o que o usuário já tem.
 """
 from __future__ import annotations
 
@@ -13,8 +14,9 @@ import sys
 from pathlib import Path
 
 CONGELADO = bool(getattr(sys, "frozen", False))
-RAIZ = Path(sys.executable).resolve().parent if CONGELADO else Path(__file__).resolve().parent.parent
-RECURSOS = Path(getattr(sys, "_MEIPASS", RAIZ)) if CONGELADO else RAIZ
+PASTA_EXE = Path(sys.executable).resolve().parent if CONGELADO else Path(__file__).resolve().parent.parent
+RECURSOS = Path(getattr(sys, "_MEIPASS", PASTA_EXE / "arquivos")) if CONGELADO else PASTA_EXE
+RAIZ = RECURSOS / "usuario" if CONGELADO else PASTA_EXE
 
 PASTA_PRINTS = RAIZ / "prints"
 PASTA_DADOS = RAIZ / "dados"
@@ -49,9 +51,29 @@ def _copiar_faltando(origem: Path, destino: Path) -> None:
             shutil.copy2(arq, alvo)
 
 
+ITENS_DO_USUARIO = ("config.json", "dados", "prints", "calibracao")
+
+
+def migrar_pasta_antiga(origem: Path, destino: Path) -> list[str]:
+    """A v1.1.0 guardava config.json, dados/, prints/ e calibracao/ ao lado do .exe: move para arquivos/usuario/
+    (só o que ainda não existe no destino). Retorna o que foi movido."""
+    movidos = []
+    if origem.resolve() == destino.resolve():
+        return movidos
+    for nome in ITENS_DO_USUARIO:
+        antigo, novo = origem / nome, destino / nome
+        if antigo.exists() and not novo.exists():
+            destino.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(antigo), str(novo))
+            movidos.append(nome)
+    return movidos
+
+
 def preparar_primeira_execucao() -> None:
     """Cria as pastas e copia a calibração e os modelos que vêm prontos para onde o bot os usa
     (só o que falta: calibração e treinos do usuário são preservados)."""
+    if CONGELADO:
+        migrar_pasta_antiga(PASTA_EXE, RAIZ)
     garantir_pastas()
     _copiar_faltando(PASTA_CALIBRACAO_PADRAO, PASTA_CALIBRACAO)
     PASTA_MODELOS.mkdir(parents=True, exist_ok=True)

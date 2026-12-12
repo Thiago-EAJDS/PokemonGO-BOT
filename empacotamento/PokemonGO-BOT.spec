@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Gera dist/PokemonGO-BOT/ (pasta com o .exe). Use empacotamento/empacotar.py, que prepara o
+# Gera dist/PokemonGO-BOT/ (PokemonGO-BOT.exe + arquivos/). Use empacotamento/empacotar.py, que prepara o
 # Tesseract antes e monta o .zip depois.
 from pathlib import Path
 
@@ -30,6 +30,12 @@ a = Analysis(
     excludes=["tkinter", "IPython", "jupyter", "notebook", "tensorboard", "pytest"],
     noarchive=False,
 )
+# o PyInstaller acha as DLLs do tesseract.exe e copia de novo na raiz de arquivos/ (~117 MB a mais):
+# elas já vão em arquivos/tesseract/, ao lado do executável que as usa
+PASTA_TESS = (RAIZ / "tesseract").resolve()
+# tira só as cópias soltas na raiz (destino sem pasta); as de arquivos/tesseract/ ficam
+a.binaries = [b for b in a.binaries
+              if not (Path(b[1]).resolve().parent == PASTA_TESS and len(Path(b[0]).parts) == 1)]
 pyz = PYZ(a.pure)
 
 exe = EXE(
@@ -42,6 +48,7 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    contents_directory="arquivos",   # pasta do programa: ao lado do .exe só fica esta pasta
 )
 coll = COLLECT(
     exe,

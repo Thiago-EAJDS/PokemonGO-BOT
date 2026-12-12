@@ -3,8 +3,8 @@
     .venv\\Scripts\\python.exe -m pip install -r requirements-build.txt
     .venv\\Scripts\\python.exe empacotamento\\empacotar.py [--versao 1.2.3] [--tesseract "C:\\...\\Tesseract-OCR"]
 
-Passos: monta tesseract/ (se não existir), roda o PyInstaller, copia README, licenças e atalhos
-para a pasta do programa e compacta.
+Passos: monta tesseract/ (se não existir), roda o PyInstaller, copia README e licenças para arquivos/
+e compacta. A pasta do programa fica só com PokemonGO-BOT.exe e arquivos/.
 """
 from __future__ import annotations
 
@@ -54,9 +54,16 @@ def main() -> int:
 
     pasta = PASTA_DIST / NOME
     for arq in ("README.md", "LICENSE", "AVISOS_DE_TERCEIROS.md"):
-        shutil.copy2(RAIZ / arq, pasta / arq)
-    for bat in (RAIZ / "empacotamento" / "atalhos").glob("*.bat"):
-        shutil.copy2(bat, pasta / bat.name)
+        shutil.copy2(RAIZ / arq, pasta / "arquivos" / arq)
+    tess = pasta / "arquivos" / "tesseract"
+    if not (tess / "tesseract.exe").exists() or not (tess / "libtesseract-5.dll").exists() \
+            or not (tess / "tessdata" / "por.traineddata").exists():
+        print("tesseract incompleto no pacote:", tess)
+        return 1
+    sobrando = sorted(p.name for p in pasta.iterdir() if p.name not in (f"{NOME}.exe", "arquivos"))
+    if sobrando:
+        print("itens inesperados na pasta do programa:", ", ".join(sobrando))
+        return 1
 
     zip_ = PASTA_DIST / f"{NOME}-v{versao}-windows.zip"
     zip_.unlink(missing_ok=True)
