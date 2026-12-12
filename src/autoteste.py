@@ -69,6 +69,8 @@ TESTES = [("torch/torchvision", _torch_e_torchvision), ("rede do detector", _red
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    from . import caminhos
+    caminhos.preparar_primeira_execucao()   # numa máquina nova os modelos ainda não foram para dados/
     linhas, falhou = [], False
     for nome, teste in TESTES:
         t0 = time.time()
