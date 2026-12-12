@@ -23,7 +23,7 @@ encontros, girando pokéstops, limpando a bolsa e transferindo Pokémon fracos n
 | Resolução do MuMu | Configurações → Exibição: modo **Tablet, 1280 x 720, DPI 240**. O Pokémon GO gira a tela para retrato e o bot vê 720 x 1280, que é a resolução da calibração que vem pronta. |
 | ADB do MuMu ligado | Configurações → Outros → ADB. A porta da 1ª instância costuma ser `16384`. |
 | PGSharp (versão gratuita) | instalado no MuMu, com a conta logada |
-| Jogo em **português** | os textos reconhecidos (OCR) estão em português |
+| Android do MuMu em **português** | o jogo segue o idioma do sistema e os textos reconhecidos (OCR) estão em português; o bot avisa se não estiver |
 | Velocidade do PGSharp | **9,3 km/h** (o bot confere e corrige) |
 
 Python, Tesseract e os modelos já vêm dentro do pacote: não precisa instalar nada além do MuMu.
@@ -54,8 +54,8 @@ depois disso pode apagar a pasta `_internal` e os arquivos `.bat` antigos.
    resolução e se o Pokémon GO está instalado, e só mostra um aviso no topo da janela se algo
    precisar de você (ex.: MuMu não instalado, resolução diferente ou Android fora do português).
    O aviso fica no topo até o problema ser resolvido. Sem aviso, está tudo certo.
-   O botão **Verificar ambiente** mostra a lista completa, se quiser conferir.
-3. Deixe **Somente observar** ligado (padrão) e clique em **Iniciar**. Jogue manualmente e acompanhe no
+   O botão **Verificar ambiente** (em **Avançado**) mostra a lista completa, se quiser conferir.
+3. Deixe **Somente observar** ligado (padrão; fica em **Avançado → Geral**) e clique em **Iniciar**. Jogue manualmente e acompanhe no
    log o que o bot *faria* em cada tela (`[OBSERVAR] ...`). Nesse modo nenhum toque é enviado.
 4. Se o log reconhecer as telas certas, desligue **Somente observar** e inicie de novo.
 
