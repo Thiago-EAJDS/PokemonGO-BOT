@@ -86,6 +86,24 @@ class TestJanelas(unittest.TestCase):
         for p in self.patches:
             p.stop()
 
+    def test_avisos_ficam_ate_resolver(self):
+        from PySide6.QtWidgets import QPushButton
+        from src.diagnostico import Aviso, Resultado
+        from src.gui import janela
+        w = janela.JanelaPrincipal()
+        aviso = Aviso("idioma", "O Android do MuMu está em 'en-US'.")
+        for _ in range(2):                         # cada checagem (a cada 60 s) mostra de novo
+            w._diag_rodando = True
+            w._diagnostico_pronto(Resultado([aviso], {}))
+            processar(50)
+            self.assertEqual(w.caixa_avisos.count(), 1)
+            botoes = [b.text() for b in w.caixa_avisos.itemAt(0).widget().findChildren(QPushButton)]
+            self.assertNotIn("Dispensar", botoes)  # não dá para esconder: só resolvendo
+        w._diagnostico_pronto(Resultado([], {}))   # resolvido: a faixa some
+        processar(50)
+        self.assertEqual(w.caixa_avisos.count(), 0)
+        w.close()
+
     def test_janela_principal(self):
         from src.gui import janela
         w = janela.JanelaPrincipal()   # caminhos apontam para a pasta temporária

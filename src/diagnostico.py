@@ -100,24 +100,42 @@ def diagnosticar(cfg, *, checar_jogo: bool = True,
                                              "é para 1280 x 720, DPI 240 (MuMu > Configurações > Exibição > "
                                              "Tablet). Mude e reinicie o MuMu."))
 
-    if checar_jogo and emu.pronto(info):
+    if emu.pronto(info):
         pacote = cfg.get("jogo.pacote", "com.nianticlabs.pokemongo")
         try:
-            # só consulta o pacote: sem a captura rápida pela DLL (não disputa o MuMu com o bot)
+            # só consultas leves: sem a captura rápida pela DLL (não disputa o MuMu com o bot)
             disp = criar_dispositivo(_ConfigComAjustes(cfg, {**ajustes, "mumu.captura_rapida": False}))
             disp.conectar(tentativas=1)
-            saida = disp.dev.shell(f"pm path {pacote}") or ""
-            if "package:" in saida:
-                jogo_ok = True
-            else:
-                avisos.append(Aviso("jogo_ausente", "Pokémon GO (PGSharp) não está instalado no MuMu. Instale o "
-                                                    "PGSharp no MuMu e faça login na conta."))
+            if checar_jogo:
+                saida = disp.dev.shell(f"pm path {pacote}") or ""
+                if "package:" in saida:
+                    jogo_ok = True
+                else:
+                    avisos.append(Aviso("jogo_ausente", "Pokémon GO (PGSharp) não está instalado no MuMu. Instale "
+                                                        "o PGSharp no MuMu e faça login na conta."))
+            idioma = idioma_android(disp)
+            if idioma and not idioma.lower().startswith("pt"):
+                avisos.append(Aviso("idioma", f"O Android do MuMu está em '{idioma}'. O bot lê os textos do jogo "
+                                              "em português: mude o idioma em MuMu > Configurações do Android > "
+                                              "Sistema > Idiomas para Português e reabra o jogo."))
         except Exception as e:  # noqa: BLE001
             log.debug("ADB indisponível na checagem: %s", e)
             avisos.append(Aviso("adb", f"O MuMu está aberto, mas o ADB não respondeu na porta "
                                        f"{ajustes.get('adb.porta', cfg.get('adb.porta'))}. Ligue o ADB em "
                                        "MuMu > Configurações > Outros."))
     return Resultado(avisos, ajustes, jogo_ok)
+
+
+def idioma_android(disp) -> str:
+    """Idioma do Android (o Pokémon GO usa o do sistema). Vazio se o aparelho não informar."""
+    for prop in ("persist.sys.locale", "persist.sys.language", "ro.product.locale"):
+        try:
+            v = (disp.dev.shell(f"getprop {prop}") or "").strip()
+        except Exception:  # noqa: BLE001
+            v = ""
+        if v:
+            return v
+    return ""
 
 
 class _ConfigComAjustes:

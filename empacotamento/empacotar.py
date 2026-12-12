@@ -34,6 +34,27 @@ def rodar(cmd: list[str]) -> None:
     subprocess.run(cmd, check=True, cwd=RAIZ)
 
 
+def autoteste(pasta: Path) -> int:
+    """Roda o .exe pronto carregando tudo o que o bot carrega ao jogar (src/autoteste.py). Abrir a janela
+    e passar no verificador não basta: um pacote já saiu com o detector quebrado. O que o teste cria na
+    pasta (arquivos/usuario/) é apagado depois, para não ir no .zip."""
+    antes = {p for p in pasta.rglob("*")}
+    relatorio = PASTA_BUILD / "autoteste.txt"
+    relatorio.parent.mkdir(parents=True, exist_ok=True)
+    relatorio.unlink(missing_ok=True)
+    print("> autoteste do pacote", flush=True)
+    codigo = subprocess.run([str(pasta / f"{NOME}.exe"), "--modulo", "src.autoteste", str(relatorio)],
+                            cwd=pasta, timeout=600).returncode
+    texto = relatorio.read_text(encoding="utf-8") if relatorio.exists() else "(sem relatório)\n"
+    print(texto, end="", flush=True)
+    for p in sorted({p for p in pasta.rglob("*")} - antes, key=lambda p: len(p.parts), reverse=True):
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+    if codigo != 0 or "FALHOU" in texto or not relatorio.exists():
+        print(f"autoteste do pacote falhou (código {codigo}): o .zip não foi gerado")
+        return 1
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--versao", default="")
@@ -63,6 +84,9 @@ def main() -> int:
     sobrando = sorted(p.name for p in pasta.iterdir() if p.name not in (f"{NOME}.exe", "arquivos"))
     if sobrando:
         print("itens inesperados na pasta do programa:", ", ".join(sobrando))
+        return 1
+
+    if autoteste(pasta) != 0:
         return 1
 
     zip_ = PASTA_DIST / f"{NOME}-v{versao}-windows.zip"

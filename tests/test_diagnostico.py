@@ -29,8 +29,9 @@ class Emu:
 
 
 class Disp:
-    def __init__(self, saida="package:/data/app/base.apk", falha=None):
+    def __init__(self, saida="package:/data/app/base.apk", falha=None, props=None):
         self.saida, self.falha, self.cfg_usado = saida, falha, None
+        self.props = {"ro.product.locale": "pt-BR"} if props is None else props
         self.dev = self
 
     def conectar(self, tentativas=1):
@@ -38,6 +39,8 @@ class Disp:
             raise self.falha
 
     def shell(self, cmd):
+        if cmd.startswith("getprop "):
+            return self.props.get(cmd.split()[1], "") + "\n"
         return self.saida
 
 
@@ -98,8 +101,22 @@ class TestDiagnostico(unittest.TestCase):
         self.assertNotIn("adb.porta", r.ajustes)
 
     def test_jogo_ja_confirmado_nao_checa_de_novo(self):
-        r, usados = rodar(checar_jogo=False)
-        self.assertEqual(usados, [])
+        r, _ = rodar(disp=Disp(saida=""), checar_jogo=False)
+        self.assertEqual(r.avisos, [])        # sem 'pm path': não acusa jogo ausente
+        self.assertFalse(r.jogo_ok)
+
+    def test_android_em_outro_idioma_avisa_sempre(self):
+        for _ in range(2):                    # volta em toda checagem, até mudar o idioma
+            r, _u = rodar(disp=Disp(props={"persist.sys.locale": "en-US"}), checar_jogo=False)
+            self.assertEqual([a.chave for a in r.avisos], ["idioma"])
+            self.assertIn("en-US", r.avisos[0].texto)
+
+    def test_portugues_de_portugal_tambem_vale(self):
+        r, _ = rodar(disp=Disp(props={"persist.sys.locale": "", "ro.product.locale": "pt-PT"}))
+        self.assertEqual(r.avisos, [])
+
+    def test_idioma_desconhecido_nao_avisa(self):
+        r, _ = rodar(disp=Disp(props={}))
         self.assertEqual(r.avisos, [])
 
     def test_config_com_pasta_nao_sobrescreve(self):

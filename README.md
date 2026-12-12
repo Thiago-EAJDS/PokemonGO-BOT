@@ -52,7 +52,8 @@ depois disso pode apagar a pasta `_internal` e os arquivos `.bat` antigos.
 1. Abra o MuMu com o PGSharp e a conta logada, no mapa.
 2. Abra o bot. Ele confere sozinho, em segundo plano, onde o MuMu está instalado, a porta ADB, a
    resolução e se o Pokémon GO está instalado, e só mostra um aviso no topo da janela se algo
-   precisar de você (ex.: MuMu não instalado ou resolução diferente). Sem aviso, está tudo certo.
+   precisar de você (ex.: MuMu não instalado, resolução diferente ou Android fora do português).
+   O aviso fica no topo até o problema ser resolvido. Sem aviso, está tudo certo.
    O botão **Verificar ambiente** mostra a lista completa, se quiser conferir.
 3. Deixe **Somente observar** ligado (padrão) e clique em **Iniciar**. Jogue manualmente e acompanhe no
    log o que o bot *faria* em cada tela (`[OBSERVAR] ...`). Nesse modo nenhum toque é enviado.
@@ -192,7 +193,9 @@ Gerar o pacote do Windows (precisa do Tesseract instalado, de onde ele copia o n
 .venv\Scripts\python.exe empacotamento\empacotar.py
 ```
 
-O resultado fica em `dist/PokemonGO-BOT-vX.Y.Z-windows.zip`.
+O resultado fica em `dist/PokemonGO-BOT-vX.Y.Z-windows.zip`. Antes de gerar o `.zip`, o empacotamento roda
+o `.exe` pronto com `src/autoteste.py`, que carrega tudo o que o bot usa ao jogar (PyTorch/torchvision,
+as duas redes do detector, o ONNX e o Tesseract). Se algo falhar, o `.zip` não é gerado.
 
 ```
 testar.bat

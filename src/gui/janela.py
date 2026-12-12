@@ -85,7 +85,6 @@ class JanelaPrincipal(QMainWindow):
         self._diag.pronto.connect(self._diagnostico_pronto)
         self._diag_rodando = False
         self._jogo_ok = False
-        self._avisos_fechados: set[str] = set()
 
         registro.configurar(console=False)
         registro.ligar_interface(self.sinais.log)
@@ -493,7 +492,7 @@ class JanelaPrincipal(QMainWindow):
             self.disp = None
             log.debug("Ajustado sozinho: %s", ", ".join(f"{k}={v}" for k, v in r.ajustes.items()))
         self._jogo_ok = self._jogo_ok or r.jogo_ok
-        self._mostrar_avisos([a for a in r.avisos if a.chave not in self._avisos_fechados])
+        self._mostrar_avisos(r.avisos)    # sem 'dispensar': o aviso fica até o problema ser resolvido
 
     def _mostrar_avisos(self, avisos):
         while self.caixa_avisos.count():
@@ -515,16 +514,7 @@ class JanelaPrincipal(QMainWindow):
                 b = QPushButton(a.rotulo_acao)
                 b.clicked.connect(lambda _=False, acao=a.acao: self._acao_aviso(acao))
                 linha.addWidget(b)
-            fechar = QPushButton("Dispensar")
-            fechar.setToolTip("Esconde este aviso até abrir o programa de novo")
-            fechar.clicked.connect(lambda _=False, chave=a.chave, f=faixa: self._dispensar(chave, f))
-            linha.addWidget(fechar)
             self.caixa_avisos.addWidget(faixa)
-
-    def _dispensar(self, chave: str, faixa: QFrame):
-        self._avisos_fechados.add(chave)
-        faixa.hide()
-        faixa.deleteLater()
 
     def _acao_aviso(self, acao: str):
         if acao == "link_mumu":

@@ -33,7 +33,10 @@ def disponivel() -> bool:
     try:
         import ultralytics  # noqa: F401
         return True
-    except ImportError:
+    except Exception as e:  # noqa: BLE001  (extensão nativa quebrada não pode derrubar o bot)
+        if not isinstance(e, ImportError):
+            logging.getLogger("pogo.visao").warning("PyTorch/torchvision não carregou (%s); "
+                                                   "o detector de objetos fica desligado.", e)
         return False
 
 

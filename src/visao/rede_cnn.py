@@ -31,7 +31,10 @@ def disponivel() -> bool:
         import torch  # noqa: F401
         import torchvision  # noqa: F401
         return True
-    except ImportError:
+    except Exception as e:  # noqa: BLE001  (extensão nativa quebrada não pode derrubar o bot)
+        if not isinstance(e, ImportError):
+            logging.getLogger("pogo.visao").warning("PyTorch/torchvision não carregou (%s); "
+                                                   "usando o classificador antigo.", e)
         return False
 
 

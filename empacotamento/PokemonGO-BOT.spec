@@ -3,7 +3,7 @@
 # Tesseract antes e monta o .zip depois.
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules
 
 RAIZ = Path(SPECPATH).parent
 
@@ -19,10 +19,18 @@ datas += collect_data_files("adbutils")
 
 hiddenimports = collect_submodules("src")
 
+# o torchvision 0.29 carrega a extensão nativa (_C_stable.pyd, image_stable.pyd e DLLs) por caminho, e o
+# hook do PyInstaller ainda procura o nome antigo (torchvision._C): sem isto o detector não carrega no .exe
+# ("operator torchvision::nms does not exist")
+binaries = collect_dynamic_libs("torchvision")    # só pega .dll
+import torchvision
+binaries += [(str(pyd), "torchvision") for pyd in Path(torchvision.__file__).parent.glob("*.pyd")]
+assert any("_C" in Path(b[0]).name for b in binaries), "extensão nativa do torchvision não encontrada"
+
 a = Analysis(
     [str(RAIZ / "lancador.py")],
     pathex=[str(RAIZ)],
-    binaries=[],
+    binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],
