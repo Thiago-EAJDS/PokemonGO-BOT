@@ -1,0 +1,1042 @@
+{
+  "resolucao": [
+    720,
+    1280
+  ],
+  "telas": {
+    "mapa": {
+      "ancoras": [
+        {
+          "arquivo": "tela_mapa_1.png",
+          "regiao": [
+            320,
+            1156,
+            80,
+            64
+          ],
+          "recorte": [
+            334,
+            1170,
+            52,
+            36
+          ],
+          "limiar": 0.8
+        }
+      ],
+      "variantes": [
+        [
+          {
+            "arquivo": "tela_mapa_2.png",
+            "regiao": [
+              20,
+              1052,
+              116,
+              96
+            ],
+            "recorte": [
+              40,
+              1072,
+              76,
+              56
+            ],
+            "limiar": 0.7
+          }
+        ]
+      ]
+    },
+    "pgsharp_andar_auto": {
+      "ancoras": [
+        {
+          "arquivo": "tela_pgsharp_andar_auto_1.png",
+          "regiao": [
+            95,
+            545,
+            236,
+            74
+          ],
+          "recorte": [
+            120,
+            570,
+            186,
+            24
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ]
+    },
+    "pgsharp_parar_andar": {
+      "ancoras": [
+        {
+          "arquivo": "tela_pgsharp_parar_andar_1.png",
+          "regiao": [
+            94,
+            557,
+            362,
+            79
+          ],
+          "recorte": [
+            119,
+            582,
+            312,
+            29
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        },
+        {
+          "arquivo": "tela_pgsharp_parar_andar_2.png",
+          "regiao": [
+            95,
+            598,
+            261,
+            72
+          ],
+          "recorte": [
+            120,
+            623,
+            211,
+            22
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ]
+    },
+    "pgsharp_parar_pausar": {
+      "ancoras": [
+        {
+          "arquivo": "tela_pgsharp_parar_pausar_1.png",
+          "regiao": [
+            94,
+            557,
+            246,
+            74
+          ],
+          "recorte": [
+            119,
+            582,
+            196,
+            24
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        },
+        {
+          "arquivo": "tela_pgsharp_parar_pausar_2.png",
+          "regiao": [
+            95,
+            598,
+            327,
+            72
+          ],
+          "recorte": [
+            120,
+            623,
+            277,
+            22
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ]
+    },
+    "noticias": {
+      "ancoras": [
+        {
+          "arquivo": "tela_noticias_1.png",
+          "regiao": [
+            267,
+            1177,
+            188,
+            78
+          ],
+          "recorte": [
+            292,
+            1202,
+            138,
+            28
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ]
+    },
+    "encontro": {
+      "ancoras": [
+        {
+          "arquivo": "tela_encontro_1.png",
+          "regiao": [
+            303,
+            56,
+            114,
+            102
+          ],
+          "recorte": [
+            328,
+            81,
+            64,
+            52
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ],
+      "variantes": [
+        [
+          {
+            "arquivo": "tela_encontro_2.png",
+            "regiao": [
+              42,
+              1078,
+              96,
+              102
+            ],
+            "recorte": [
+              62,
+              1098,
+              56,
+              62
+            ],
+            "limiar": 0.65
+          },
+          {
+            "arquivo": "tela_encontro_3.png",
+            "regiao": [
+              580,
+              1080,
+              100,
+              98
+            ],
+            "recorte": [
+              600,
+              1100,
+              60,
+              58
+            ],
+            "limiar": 0.65
+          }
+        ],
+        [
+          {
+            "arquivo": "tela_encontro_4.png",
+            "regiao": [
+              22,
+              1058,
+              136,
+              142
+            ],
+            "recorte": [
+              62,
+              1098,
+              56,
+              62
+            ],
+            "limiar": 0.65
+          },
+          {
+            "arquivo": "tela_encontro_5.png",
+            "regiao": [
+              560,
+              1060,
+              140,
+              138
+            ],
+            "recorte": [
+              600,
+              1100,
+              60,
+              58
+            ],
+            "limiar": 0.65
+          }
+        ],
+        [
+          {
+            "arquivo": "tela_encontro_6.png",
+            "regiao": [
+              22,
+              1058,
+              136,
+              142
+            ],
+            "recorte": [
+              62,
+              1098,
+              56,
+              62
+            ],
+            "limiar": 0.65
+          },
+          {
+            "arquivo": "tela_encontro_7.png",
+            "regiao": [
+              560,
+              1092,
+              140,
+              106
+            ],
+            "recorte": [
+              600,
+              1132,
+              60,
+              26
+            ],
+            "limiar": 0.65
+          }
+        ]
+      ]
+    },
+    "captura_sucesso": {
+      "ancoras": [
+        {
+          "arquivo": "tela_captura_sucesso_1.png",
+          "regiao": [
+            0,
+            251,
+            534,
+            554
+          ],
+          "recorte": [
+            179,
+            511,
+            95,
+            34
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ]
+    },
+    "pos_captura": {
+      "ancoras": [
+        {
+          "arquivo": "tela_pos_captura_1.png",
+          "regiao": [
+            70,
+            1121,
+            249,
+            77
+          ],
+          "recorte": [
+            95,
+            1146,
+            199,
+            27
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ]
+    },
+    "pokestop": {
+      "ancoras": [
+        {
+          "arquivo": "tela_pokestop_1.png",
+          "regiao": [
+            0,
+            290,
+            122,
+            114
+          ],
+          "recorte": [
+            30,
+            320,
+            62,
+            54
+          ],
+          "limiar": 0.6,
+          "filtro": "texto_branco"
+        }
+      ]
+    },
+    "menu_principal": {
+      "ancoras": [
+        {
+          "arquivo": "tela_menu_principal_1.png",
+          "regiao": [
+            78,
+            542,
+            166,
+            68
+          ],
+          "recorte": [
+            98,
+            562,
+            126,
+            28
+          ],
+          "limiar": 0.8
+        }
+      ]
+    },
+    "caixa_pokemon": {
+      "ancoras": [
+        {
+          "arquivo": "tela_caixa_pokemon_1.png",
+          "regiao": [
+            274,
+            57,
+            171,
+            60
+          ],
+          "recorte": [
+            289,
+            72,
+            141,
+            30
+          ],
+          "limiar": 0.8
+        }
+      ]
+    },
+    "transferir_especiais": {
+      "ancoras": [
+        {
+          "arquivo": "tela_transferir_especiais_1.png",
+          "regiao": [
+            226,
+            981,
+            266,
+            82
+          ],
+          "recorte": [
+            251,
+            1006,
+            216,
+            32
+          ],
+          "limiar": 0.8
+        }
+      ]
+    },
+    "transferir_confirmar": {
+      "ancoras": [
+        {
+          "arquivo": "tela_transferir_confirmar_1.png",
+          "regiao": [
+            247,
+            1009,
+            225,
+            77
+          ],
+          "recorte": [
+            272,
+            1034,
+            175,
+            27
+          ],
+          "limiar": 0.8
+        }
+      ]
+    },
+    "carregando": {
+      "ancoras": [
+        {
+          "arquivo": "tela_carregando_1.png",
+          "regiao": [
+            293,
+            907,
+            364,
+            84
+          ],
+          "recorte": [
+            318,
+            932,
+            314,
+            34
+          ],
+          "limiar": 0.8
+        }
+      ]
+    },
+    "estoque_cheio": {
+      "ancoras": [
+        {
+          "arquivo": "tela_estoque_cheio_1.png",
+          "regiao": [
+            74,
+            326,
+            620,
+            94
+          ],
+          "recorte": [
+            104,
+            356,
+            560,
+            34
+          ],
+          "limiar": 0.7
+        }
+      ]
+    },
+    "subiu_nivel": {
+      "ancoras": [
+        {
+          "arquivo": "tela_subiu_nivel_1.png",
+          "regiao": [
+            10,
+            825,
+            210,
+            86
+          ],
+          "recorte": [
+            40,
+            855,
+            150,
+            26
+          ],
+          "limiar": 0.7
+        },
+        {
+          "arquivo": "tela_subiu_nivel_2.png",
+          "regiao": [
+            470,
+            825,
+            200,
+            86
+          ],
+          "recorte": [
+            500,
+            855,
+            140,
+            26
+          ],
+          "limiar": 0.7
+        }
+      ]
+    },
+    "bolsa": {
+      "ancoras": [
+        {
+          "arquivo": "tela_bolsa_1.png",
+          "regiao": [
+            298,
+            56,
+            126,
+            70
+          ],
+          "recorte": [
+            318,
+            76,
+            86,
+            30
+          ],
+          "limiar": 0.7
+        }
+      ]
+    },
+    "bolsa_descartar": {
+      "ancoras": [
+        {
+          "arquivo": "tela_bolsa_descartar_1.png",
+          "regiao": [
+            260,
+            666,
+            200,
+            120
+          ],
+          "recorte": [
+            300,
+            706,
+            120,
+            40
+          ],
+          "limiar": 0.7
+        }
+      ]
+    }
+  },
+  "elementos": {
+    "botao_fechar": {
+      "tipo": "template",
+      "arquivo": "elem_botao_fechar.png",
+      "regiao": [
+        288,
+        1116,
+        144,
+        144
+      ],
+      "recorte": [
+        338,
+        1166,
+        44,
+        44
+      ],
+      "limiar": 0.8
+    },
+    "botao_fechar_2": {
+      "tipo": "template",
+      "arquivo": "elem_botao_fechar_2.png",
+      "regiao": [
+        290,
+        1116,
+        140,
+        140
+      ],
+      "recorte": [
+        340,
+        1166,
+        40,
+        40
+      ],
+      "limiar": 0.8
+    },
+    "mapa_avatar": {
+      "tipo": "ponto",
+      "xy": [
+        358,
+        810
+      ]
+    },
+    "mapa_botao_menu": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        1175
+      ]
+    },
+    "tela_centro": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        640
+      ]
+    },
+    "pgsharp_botao_menu": {
+      "tipo": "template",
+      "arquivo": "elem_pgsharp_botao_menu.png",
+      "regiao": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "recorte": [
+        6,
+        35,
+        32,
+        32
+      ],
+      "limiar": 0.75
+    },
+    "pgsharp_andar_auto_texto": {
+      "tipo": "template",
+      "arquivo": "elem_pgsharp_andar_auto_texto.png",
+      "regiao": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "recorte": [
+        46,
+        161,
+        141,
+        21
+      ],
+      "limiar": 0.6,
+      "filtro": "texto_branco"
+    },
+    "pgsharp_andar_pausado_texto": {
+      "tipo": "template",
+      "arquivo": "elem_pgsharp_andar_pausado_texto.png",
+      "regiao": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "recorte": [
+        46,
+        161,
+        104,
+        24
+      ],
+      "limiar": 0.6,
+      "filtro": "texto_branco"
+    },
+    "cor_andar_auto_ligado": {
+      "tipo": "cor",
+      "hsv_min": [
+        114,
+        215,
+        170
+      ],
+      "hsv_max": [
+        126,
+        255,
+        255
+      ]
+    },
+    "gpx_quantidade": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        626
+      ]
+    },
+    "gpx_loop": {
+      "tipo": "ponto",
+      "xy": [
+        355,
+        672
+      ]
+    },
+    "gpx_ok": {
+      "tipo": "ponto",
+      "xy": [
+        575,
+        729
+      ]
+    },
+    "parar_andar_cancelar": {
+      "tipo": "ponto",
+      "xy": [
+        478,
+        716
+      ]
+    },
+    "parar_pausar_pausar": {
+      "tipo": "ponto",
+      "xy": [
+        486,
+        716
+      ]
+    },
+    "encontro_bola": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        1180
+      ]
+    },
+    "encontro_alvo": {
+      "tipo": "ponto",
+      "xy": [
+        345,
+        620
+      ]
+    },
+    "encontro_iv": {
+      "tipo": "regiao",
+      "rect": [
+        255,
+        248,
+        212,
+        40
+      ]
+    },
+    "encontro_nome": {
+      "tipo": "regiao",
+      "rect": [
+        175,
+        378,
+        350,
+        56
+      ]
+    },
+    "encontro_qtd_bolas": {
+      "tipo": "regiao",
+      "rect": [
+        444,
+        1206,
+        52,
+        38
+      ]
+    },
+    "botao_ok": {
+      "tipo": "template",
+      "arquivo": "elem_botao_ok.png",
+      "regiao": [
+        260,
+        1100,
+        200,
+        126
+      ],
+      "recorte": [
+        300,
+        1140,
+        120,
+        46
+      ],
+      "limiar": 0.8
+    },
+    "pgsharp_giro_rapido": {
+      "tipo": "template",
+      "arquivo": "elem_pgsharp_giro_rapido.png",
+      "regiao": [
+        0,
+        290,
+        122,
+        114
+      ],
+      "recorte": [
+        30,
+        320,
+        62,
+        54
+      ],
+      "limiar": 0.6,
+      "filtro": "texto_branco"
+    },
+    "cor_pokestop": {
+      "tipo": "cor",
+      "hsv_min": [
+        88,
+        140,
+        230
+      ],
+      "hsv_max": [
+        104,
+        255,
+        255
+      ]
+    },
+    "mapa_area_alcance": {
+      "tipo": "regiao",
+      "rect": [
+        150,
+        620,
+        420,
+        380
+      ]
+    },
+    "menu_botao_pokemon": {
+      "tipo": "ponto",
+      "xy": [
+        160,
+        1020
+      ]
+    },
+    "caixa_busca": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        236
+      ]
+    },
+    "caixa_slot_1": {
+      "tipo": "ponto",
+      "xy": [
+        130,
+        450
+      ]
+    },
+    "caixa_selecionar_tudo": {
+      "tipo": "ponto",
+      "xy": [
+        540,
+        111
+      ]
+    },
+    "caixa_botao_transferir": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        1180
+      ]
+    },
+    "caixa_contador": {
+      "tipo": "regiao",
+      "rect": [
+        280,
+        108,
+        170,
+        40
+      ]
+    },
+    "caixa_botao_transferir_texto": {
+      "tipo": "regiao",
+      "rect": [
+        60,
+        1145,
+        600,
+        70
+      ]
+    },
+    "especiais_nao_incluir": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        1023
+      ]
+    },
+    "transferir_texto": {
+      "tipo": "regiao",
+      "rect": [
+        100,
+        362,
+        520,
+        90
+      ]
+    },
+    "transferir_aviso": {
+      "tipo": "regiao",
+      "rect": [
+        130,
+        714,
+        460,
+        126
+      ]
+    },
+    "transferir_botao_sim": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        940
+      ]
+    },
+    "mapa_centro_pokebola": {
+      "tipo": "regiao",
+      "rect": [
+        354,
+        1170,
+        12,
+        12
+      ]
+    },
+    "cor_caixa_cheia": {
+      "tipo": "cor",
+      "hsv_min": [
+        8,
+        120,
+        190
+      ],
+      "hsv_max": [
+        24,
+        255,
+        255
+      ]
+    },
+    "pgsharp_icone_andar": {
+      "tipo": "template",
+      "arquivo": "elem_pgsharp_icone_andar.png",
+      "regiao": [
+        0,
+        0,
+        90,
+        900
+      ],
+      "recorte": [
+        6,
+        156,
+        32,
+        32
+      ],
+      "limiar": 0.7,
+      "alternativas": [
+        {
+          "arquivo": "elem_pgsharp_icone_andar_alt1.png",
+          "regiao": [
+            0,
+            0,
+            90,
+            900
+          ],
+          "recorte": [
+            6,
+            156,
+            32,
+            32
+          ],
+          "limiar": 0.7
+        }
+      ]
+    },
+    "pgsharp_icone_pausado": {
+      "tipo": "template",
+      "arquivo": "elem_pgsharp_icone_pausado.png",
+      "regiao": [
+        0,
+        0,
+        90,
+        900
+      ],
+      "recorte": [
+        6,
+        156,
+        32,
+        32
+      ],
+      "limiar": 0.7
+    },
+    "nivel_resgatar": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        1054
+      ]
+    },
+    "menu_botao_itens": {
+      "tipo": "ponto",
+      "xy": [
+        560,
+        1020
+      ]
+    },
+    "bolsa_lista": {
+      "tipo": "regiao",
+      "rect": [
+        40,
+        500,
+        600,
+        740
+      ]
+    },
+    "bolsa_coluna_lixeira": {
+      "tipo": "ponto",
+      "xy": [
+        666,
+        290
+      ]
+    },
+    "bolsa_descartar_mais": {
+      "tipo": "ponto",
+      "xy": [
+        528,
+        574
+      ]
+    },
+    "bolsa_descartar_menos": {
+      "tipo": "ponto",
+      "xy": [
+        192,
+        574
+      ]
+    },
+    "bolsa_descartar_qtd": {
+      "tipo": "regiao",
+      "rect": [
+        290,
+        520,
+        140,
+        110
+      ]
+    },
+    "bolsa_descartar_ok": {
+      "tipo": "ponto",
+      "xy": [
+        360,
+        726
+      ]
+    },
+    "bolsa_lixeira": {
+      "tipo": "template",
+      "arquivo": "elem_bolsa_lixeira.png",
+      "regiao": [
+        630,
+        175,
+        75,
+        1060
+      ],
+      "recorte": [
+        646,
+        236,
+        40,
+        46
+      ],
+      "limiar": 0.8
+    }
+  }
+}

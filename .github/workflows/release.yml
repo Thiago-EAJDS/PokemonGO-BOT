@@ -1,0 +1,56 @@
+name: Release
+
+# Ao enviar uma tag vX.Y.Z: testa, gera o pacote portátil e publica no Releases.
+# Também roda os testes em todo push/pull request na main (sem gerar pacote).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  testes:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Dependências
+        run: python -m pip install -r requirements.txt
+      - name: Testes
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -t .
+
+  pacote:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: testes
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Dependências de build
+        run: python -m pip install -r requirements-build.txt
+      - name: Tesseract (para embutir)
+        run: choco install tesseract --no-progress -y
+      - name: Empacotar
+        run: python empacotamento/empacotar.py --versao "${{ github.ref_name }}" --tesseract "C:\Program Files\Tesseract-OCR"
+      - name: Publicar no Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "${{ github.ref_name }}" dist/PokemonGO-BOT-*-windows.zip \
+            --title "PokemonGO-BOT ${{ github.ref_name }}" \
+            --notes "Baixe o .zip abaixo, extraia numa pasta sua e abra PokemonGO-BOT.exe. Leia o README (requisitos e aviso de risco)."

@@ -1,0 +1,74 @@
+"""Gera o pacote portátil: dist/PokemonGO-BOT-vX.Y.Z-windows.zip
+
+    .venv\\Scripts\\python.exe -m pip install -r requirements-build.txt
+    .venv\\Scripts\\python.exe empacotamento\\empacotar.py [--versao 1.2.3] [--tesseract "C:\\...\\Tesseract-OCR"]
+
+Passos: monta tesseract/ (se não existir), roda o PyInstaller, copia README, licenças e atalhos
+para a pasta do programa e compacta.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+PASTA_BUILD = RAIZ / "build"
+PASTA_DIST = RAIZ / "dist"
+NOME = "PokemonGO-BOT"
+MODELOS = ("detector_yolo.pt", "detector_yolo.json", "detector_cnn.pt", "detector_cnn.json",
+           "mobilenetv2-12.onnx", "yolov8n.pt")
+
+
+def versao_do_codigo() -> str:
+    texto = (RAIZ / "src" / "__init__.py").read_text(encoding="utf-8")
+    return re.search(r'__version__\s*=\s*"([^"]+)"', texto).group(1)
+
+
+def rodar(cmd: list[str]) -> None:
+    print(">", " ".join(cmd), flush=True)
+    subprocess.run(cmd, check=True, cwd=RAIZ)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--versao", default="")
+    ap.add_argument("--tesseract", default="", help="pasta do Tesseract instalado (para montar tesseract/)")
+    a = ap.parse_args()
+    versao = (a.versao or versao_do_codigo()).lstrip("v")
+
+    faltando = [m for m in MODELOS if not (RAIZ / "modelos" / m).exists()]
+    if faltando:
+        print("faltam modelos em modelos/:", ", ".join(faltando))
+        return 1
+    if not (RAIZ / "tesseract" / "tesseract.exe").exists():
+        rodar([sys.executable, str(RAIZ / "empacotamento" / "preparar_tesseract.py")] + ([a.tesseract] if a.tesseract else []))
+
+    rodar([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
+           "--distpath", str(PASTA_DIST), "--workpath", str(PASTA_BUILD),
+           str(RAIZ / "empacotamento" / f"{NOME}.spec")])
+
+    pasta = PASTA_DIST / NOME
+    for arq in ("README.md", "LICENSE", "AVISOS_DE_TERCEIROS.md"):
+        shutil.copy2(RAIZ / arq, pasta / arq)
+    for bat in (RAIZ / "empacotamento" / "atalhos").glob("*.bat"):
+        shutil.copy2(bat, pasta / bat.name)
+
+    zip_ = PASTA_DIST / f"{NOME}-v{versao}-windows.zip"
+    zip_.unlink(missing_ok=True)
+    with zipfile.ZipFile(zip_, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for arq in sorted(pasta.rglob("*")):
+            if arq.is_file():
+                z.write(arq, Path(NOME) / arq.relative_to(pasta))
+    tam_pasta = sum(p.stat().st_size for p in pasta.rglob("*") if p.is_file())
+    print(f"\npasta: {pasta} ({tam_pasta / 1e6:.0f} MB)")
+    print(f"zip:   {zip_} ({zip_.stat().st_size / 1e6:.0f} MB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

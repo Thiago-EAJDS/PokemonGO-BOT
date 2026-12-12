@@ -1,0 +1,3 @@
+# Só para gerar o pacote .exe (não é preciso para rodar o bot)
+-r requirements.txt
+pyinstaller>=6.10

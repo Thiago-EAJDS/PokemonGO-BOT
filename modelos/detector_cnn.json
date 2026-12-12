@@ -1,0 +1,1 @@
+{"tipo": "cnn", "exemplos": 4250, "pokemon": 2116, "arquivos": 27026, "segundos_treino": 449, "acerto_prova": 0.9813, "prova_0.5": {"acha": 0.982, "precisao": 0.982}, "prova_0.65": {"acha": 0.974, "precisao": 0.989}}

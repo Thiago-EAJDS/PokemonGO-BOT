@@ -1,0 +1,31 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dados locais (nunca sobem)
+prints/*
+!prints/.gitkeep
+dados/*
+!dados/.gitkeep
+config.json
+*.log
+*.db
+*.sqlite
+
+# Segredos
+.env
+*token*
+*secret*
+
+# Editor / sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Empacotamento (gerados)
+build/
+dist/
+tesseract/
+build_log.txt
