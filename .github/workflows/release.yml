@@ -16,14 +16,18 @@ jobs:
   testes:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements*.txt
       - name: Dependências
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt pefile
+      - name: Tesseract com português (alguns testes leem texto de verdade)
+        run: |
+          choco install tesseract --no-progress -y
+          python empacotamento/preparar_tesseract.py "C:\Program Files\Tesseract-OCR"
       - name: Testes
         env:
           QT_QPA_PLATFORM: offscreen
@@ -34,8 +38,8 @@ jobs:
     needs: testes
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
